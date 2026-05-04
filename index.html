@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Coding Theory - Kids Informatika</title>
+<meta name="description" content="Learn about coding concepts: Symbols, If-Then, and Loops for kids."/>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=VT323&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f0f9ff;
+  --card: rgba(255, 255, 255, 0.95);
+  --card-border: rgba(14, 165, 233, 0.2);
+  --accent: #0ea5e9;    /* Blue */
+  --accent2: #ec4899;   /* Pink */
+  --accent3: #10b981;   /* Green */
+  --yellow: #f59e0b;
+  --text: #1e293b;
+  --text-dim: #475569;
+  --radius: 24px;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Fredoka', sans-serif; }
+body { background: var(--bg); color: var(--text); min-height: 100vh; overflow-x: hidden; }
+
+/* Light Theme Animated Background */
+body::before {
+  content: ''; position: fixed; top: -50%; left: -50%; width: 200%; height: 200%;
+  background: 
+    radial-gradient(circle at 30% 20%, rgba(14, 165, 233, 0.1), transparent 40%),
+    radial-gradient(circle at 70% 80%, rgba(236, 72, 153, 0.1), transparent 40%),
+    radial-gradient(circle at 50% 50%, rgba(16, 185, 129, 0.1), transparent 50%);
+  animation: bgMove 20s ease-in-out infinite alternate; z-index: 0;
+}
+@keyframes bgMove { to { transform: translate(5%, 3%) rotate(3deg); } }
+
+.lang-toggle { position: fixed; top: 20px; right: 20px; z-index: 100; display: flex; background: #fff; border: 2px solid var(--card-border); border-radius: 50px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+.lang-btn { padding: 10px 20px; border: none; background: transparent; color: var(--text-dim); cursor: pointer; font-family: 'Fredoka'; font-size: 1rem; font-weight: 600; transition: 0.3s; }
+.lang-btn.active { background: var(--accent); color: #fff; }
+
+.hero { position: relative; z-index: 1; text-align: center; padding: 80px 20px 40px; }
+.hero h1 { font-size: clamp(2.5rem, 6vw, 4rem); background: linear-gradient(135deg, var(--accent), var(--accent2), var(--accent3)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin-bottom: 15px; text-shadow: 2px 2px 0px rgba(14,165,233,0.1); }
+.hero p { font-size: 1.3rem; color: var(--text-dim); max-width: 600px; margin: 0 auto; font-weight: 500; }
+
+.container { position: relative; z-index: 1; max-width: 850px; margin: 0 auto; padding: 0 20px 60px; }
+
+.section { margin-bottom: 40px; animation: fadeUp 0.6s ease both; }
+.section:nth-child(2) { animation-delay: 0.15s; }
+.section:nth-child(3) { animation-delay: 0.3s; }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+
+.section-card { background: var(--card); border: 2px solid var(--card-border); border-radius: var(--radius); padding: 40px; box-shadow: 0 10px 30px rgba(14, 165, 233, 0.08); transition: transform 0.3s, box-shadow 0.3s; }
+.section-card:hover { transform: translateY(-5px); box-shadow: 0 20px 40px rgba(14, 165, 233, 0.15); }
+
+.section-icon { width: 70px; height: 70px; border-radius: 20px; display: flex; align-items: center; justify-content: center; font-size: 2.5rem; margin-bottom: 20px; box-shadow: 0 8px 16px rgba(0,0,0,0.05); }
+.icon-code { background: linear-gradient(135deg, #e0f2fe, #bae6fd); }
+.icon-ifthen { background: linear-gradient(135deg, #fce7f3, #fbcfe8); }
+.icon-loop { background: linear-gradient(135deg, #d1fae5, #a7f3d0); }
+
+.section-card h2 { font-size: 2rem; margin-bottom: 12px; }
+.section-card h2 .highlight-code { color: var(--accent); }
+.section-card h2 .highlight-if { color: var(--accent2); }
+.section-card h2 .highlight-loop { color: var(--accent3); }
+
+.section-card .desc { color: var(--text); line-height: 1.6; margin-bottom: 16px; font-size: 1.2rem; font-weight: 500; }
+.section-card .desc strong { color: var(--accent); font-weight: 700; background: rgba(14, 165, 233, 0.1); padding: 2px 8px; border-radius: 8px; }
+.section-card:nth-child(2) .desc strong { color: var(--accent2); background: rgba(236, 72, 153, 0.1); }
+.section-card:nth-child(3) .desc strong { color: var(--accent3); background: rgba(16, 185, 129, 0.1); }
+
+.example-box { background: #f8fafc; border: 2px dashed #cbd5e1; border-radius: 16px; padding: 24px; margin-top: 20px; }
+.example-box .label { font-size: 1rem; text-transform: uppercase; letter-spacing: 1.5px; color: var(--text-dim); margin-bottom: 15px; font-weight: 700; text-align: center; }
+
+/* Table */
+.ifthen-table { width: 100%; border-collapse: separate; border-spacing: 0 10px; }
+.ifthen-table th { text-align: left; padding: 0 16px; font-size: 1rem; color: var(--text-dim); text-transform: uppercase; letter-spacing: 1px; }
+.ifthen-table td { padding: 16px; border-radius: 12px; font-size: 1.1rem; font-weight: 600; }
+.ifthen-table tr td:first-child { background: #fce7f3; color: #db2777; border: 2px solid #fbcfe8; }
+.ifthen-table tr td:last-child { background: #d1fae5; color: #059669; border: 2px solid #a7f3d0; }
+.ifthen-table .arrow-cell { background: transparent !important; border: none !important; text-align: center; font-size: 1.8rem; color: var(--yellow); padding: 0 8px; width: 50px; }
+
+/* Visuals */
+.loop-visual { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin-top: 15px; }
+.loop-item { width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.8rem; animation: bounce 1.5s infinite; border: 3px solid var(--accent3); background: #fff; box-shadow: 0 4px 10px rgba(16, 185, 129, 0.2); }
+.loop-item:nth-child(2) { animation-delay: 0.2s; }
+.loop-item:nth-child(3) { animation-delay: 0.4s; }
+.loop-item:nth-child(4) { animation-delay: 0.6s; }
+.loop-item:nth-child(5) { animation-delay: 0.8s; }
+@keyframes bounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-15px); } }
+
+/* Code Box */
+.code-window { background: #1e293b; border-radius: 12px; padding: 15px; overflow: hidden; box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+.code-header { display: flex; gap: 6px; margin-bottom: 12px; }
+.code-dot { width: 12px; height: 12px; border-radius: 50%; }
+.code-dot.r { background: #ef4444; } .code-dot.y { background: #eab308; } .code-dot.g { background: #22c55e; }
+.code-line { display: flex; align-items: center; gap: 15px; padding: 6px 0; font-family: 'VT323', monospace; font-size: 1.5rem; color: #fff; }
+.code-line .ln { color: #64748b; min-width: 20px; text-align: right; user-select: none; }
+.code-line .kw { color: #38bdf8; }
+.code-line .str { color: #a3e635; }
+
+.back-link { position: fixed; top: 20px; left: 20px; z-index: 100; color: var(--accent); text-decoration: none; background: #fff; border: 2px solid var(--card-border); border-radius: 50px; padding: 10px 24px; font-weight: 700; font-size: 1.1rem; box-shadow: 0 4px 15px rgba(0,0,0,0.05); transition: 0.3s; }
+.back-link:hover { background: var(--accent); color: #fff; transform: translateY(-2px); box-shadow: 0 6px 20px rgba(14,165,233,0.2); }
+
+.particles { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; overflow: hidden; }
+.particle { position: absolute; border-radius: 50%; opacity: 0.6; animation: drift linear infinite; }
+@keyframes drift { 0% { transform: translateY(100vh) rotate(0); } 100% { transform: translateY(-10vh) rotate(360deg); } }
+
+@media(max-width: 600px) {
+  .hero { padding: 90px 16px 30px; }
+  .section-card { padding: 25px; }
+  .hero h1 { font-size: 2.2rem; }
+  .lang-toggle { top: 15px; right: 15px; }
+  .lang-btn { padding: 8px 12px; font-size: 0.9rem; }
+  .back-link { top: 15px; left: 15px; padding: 8px 16px; font-size: 1rem; }
+  .section-card h2 { font-size: 1.6rem; }
+  .section-card .desc { font-size: 1.1rem; }
+  .ifthen-table th { display: none; }
+  .ifthen-table tr { display: flex; flex-direction: column; align-items: center; background: #fff; padding: 15px; border-radius: 16px; border: 2px solid #e2e8f0; margin-bottom: 10px; }
+  .ifthen-table td { width: 100%; text-align: center; }
+  .ifthen-table .arrow-cell { transform: rotate(90deg); padding: 10px 0; }
+}
+</style>
+</head>
+<body>
+
+<a href="test.html" class="back-link" id="backLink">← Test</a>
+
+<div class="lang-toggle">
+<button class="lang-btn active" id="btnEN" onclick="setLang('en')">EN</button>
+<button class="lang-btn" id="btnID" onclick="setLang('id')">ID</button>
+</div>
+
+<div class="particles" id="particles"></div>
+
+<section class="hero">
+<h1 id="heroTitle">Let's Learn Coding! 🚀</h1>
+<p id="heroSub">Computers are like robots! They need our instructions to do cool things!</p>
+</section>
+
+<div class="container">
+
+<!-- Section 1: Symbols & Coding -->
+<div class="section">
+<div class="section-card">
+<div class="section-icon icon-code">💻</div>
+<h2><span class="highlight-code" data-en="Symbols & Coding" data-id="Simbol & Coding">Symbols & Coding</span></h2>
+<p class="desc" data-en="Computers need instructions to work! A list of instructions is called an <strong>algorithm</strong>. When we write these instructions for a computer, it's called a <strong>program</strong>! The person who writes it is a <strong>programmer</strong>." data-id="Komputer butuh instruksi untuk bekerja! Daftar instruksi ini disebut <strong>algoritma</strong>. Saat kita menulis instruksi ini, namanya adalah <strong>program</strong>! Orang yang menulisnya adalah <strong>programmer</strong>.">Computers need instructions to work! A list of instructions is called an <strong>algorithm</strong>. When we write these instructions for a computer, it's called a <strong>program</strong>! The person who writes it is a <strong>programmer</strong>.</p>
+<p class="desc" data-en="We write programs using <strong>code</strong>. Code is like a secret language for computers! With code, we can tell the computer to draw shapes, play music, and play games!" data-id="Kita menulis program menggunakan <strong>kode</strong>. Kode itu seperti bahasa rahasia untuk komputer! Dengan kode, kita bisa menyuruh komputer menggambar, memutar musik, dan bermain game!">We write programs using <strong>code</strong>. Code is like a secret language for computers! With code, we can tell the computer to draw shapes, play music, and play games!</p>
+<div class="example-box">
+<div class="label" data-en="Example Code" data-id="Contoh Kode">Example Code</div>
+<div class="code-window">
+  <div class="code-header">
+    <div class="code-dot r"></div><div class="code-dot y"></div><div class="code-dot g"></div>
+  </div>
+  <div class="code-line"><span class="ln">1</span><span class="kw">draw</span>(<span class="str">"star ⭐"</span>)</div>
+  <div class="code-line"><span class="ln">2</span><span class="kw">play</span>(<span class="str">"music 🎵"</span>)</div>
+  <div class="code-line"><span class="ln">3</span><span class="kw">say</span>(<span class="str">"Hello! 👋"</span>)</div>
+</div>
+</div>
+</div>
+</div>
+
+<!-- Section 2: If and Then -->
+<div class="section">
+<div class="section-card">
+<div class="section-icon icon-ifthen">🔀</div>
+<h2><span class="highlight-if" data-en="If and Then" data-id="Jika dan Maka">If and Then</span></h2>
+<p class="desc" data-en="Coding is about cause and effect! We use <strong>If</strong> and <strong>Then</strong>. <strong>If</strong> we eat ice cream, <strong>Then</strong> we feel happy!" data-id="Coding itu tentang sebab dan akibat! Kita pakai kata <strong>Jika</strong> dan <strong>Maka</strong>. <strong>Jika</strong> kita makan es krim, <strong>Maka</strong> kita senang!">Coding is about cause and effect! We use <strong>If</strong> and <strong>Then</strong>. <strong>If</strong> we eat ice cream, <strong>Then</strong> we feel happy!</p>
+<p class="desc" data-en="In coding, <strong>If</strong> we give a command, <strong>Then</strong> the computer does it! <strong>If</strong> we say 'draw a star', <strong>Then</strong> it draws a star." data-id="Di coding, <strong>Jika</strong> kita memberi perintah, <strong>Maka</strong> komputer melakukannya! <strong>Jika</strong> kita bilang 'gambar bintang', <strong>Maka</strong> komputer menggambar bintang.">In coding, <strong>If</strong> we give a command, <strong>Then</strong> the computer does it! <strong>If</strong> we say 'draw a star', <strong>Then</strong> it draws a star.</p>
+<div class="example-box">
+<div class="label" data-en="Examples Around Us" data-id="Contoh di Sekitar Kita">Examples Around Us</div>
+<table class="ifthen-table">
+<thead><tr><th data-en="If (Cause)" data-id="Jika (Sebab)">If (Cause)</th><th></th><th data-en="Then (Effect)" data-id="Maka (Akibat)">Then (Effect)</th></tr></thead>
+<tbody>
+<tr><td data-en="🌱 We water the plants" data-id="🌱 Kita menyiram tanaman">🌱 We water the plants</td><td class="arrow-cell">➔</td><td data-en="🌳 They grow big!" data-id="🌳 Tanaman tumbuh besar!">🌳 They grow big!</td></tr>
+<tr><td data-en="📚 We study hard" data-id="📚 Kita rajin belajar">📚 We study hard</td><td class="arrow-cell">➔</td><td data-en="🧠 We become smarter!" data-id="🧠 Kita jadi makin pintar!">🧠 We become smarter!</td></tr>
+<tr><td data-en="🤝 We are kind to friends" data-id="🤝 Kita baik sama teman">🤝 We are kind to friends</td><td class="arrow-cell">➔</td><td data-en="😊 They smile!" data-id="😊 Teman jadi tersenyum!">😊 They smile!</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+
+<!-- Section 3: Loop -->
+<div class="section">
+<div class="section-card">
+<div class="section-icon icon-loop">🔁</div>
+<h2><span class="highlight-loop" data-en="Loop (Repeat)" data-id="Loop (Mengulang)">Loop (Repeat)</span></h2>
+<p class="desc" data-en="A <strong>loop</strong> is doing the same thing again and again! Every day we brush our teeth in the morning. That's a loop!" data-id="Sebuah <strong>loop</strong> adalah melakukan hal yang sama berulang-ulang! Tiap pagi kita sikat gigi. Itu adalah loop!">A <strong>loop</strong> is doing the same thing again and again! Every day we brush our teeth in the morning. That's a loop!</p>
+<p class="desc" data-en="In coding, a loop tells the computer to repeat a job. It makes coding super fast! We don't need to type the same thing 100 times." data-id="Dalam coding, loop menyuruh komputer mengulang pekerjaan. Ini bikin coding jadi super cepat! Kita tidak perlu mengetik hal yang sama 100 kali.">In coding, a loop tells the computer to repeat a job. It makes coding super fast! We don't need to type the same thing 100 times.</p>
+<div class="example-box">
+<div class="label" data-en="Loop in Action" data-id="Loop Beraksi">Loop in Action</div>
+<div class="loop-visual">
+<div class="loop-item">🪥</div>
+<div class="loop-item">🪥</div>
+<div class="loop-item">🪥</div>
+<div class="loop-item">🪥</div>
+<div class="loop-item">🪥</div>
+</div>
+<div style="text-align:center;margin-top:16px;color:var(--text);font-weight:600;font-size:1.1rem" data-en="🦷 Brush teeth → every morning → repeat forever!" data-id="🦷 Sikat gigi → setiap pagi → ulangi terus!">🦷 Brush teeth → every morning → repeat forever!</div>
+</div>
+</div>
+</div>
+
+</div>
+
+<script>
+// Particles
+(function(){
+  const c = document.getElementById('particles');
+  const colors = ['rgba(14, 165, 233, 0.4)', 'rgba(236, 72, 153, 0.4)', 'rgba(16, 185, 129, 0.4)', 'rgba(245, 158, 11, 0.4)'];
+  for(let i=0; i<20; i++){
+    const p = document.createElement('div');
+    p.className = 'particle';
+    const s = Math.random()*8 + 4;
+    p.style.cssText = `width:${s}px;height:${s}px;left:${Math.random()*100}%;bottom:-20px;background:${colors[i%4]};animation-duration:${Math.random()*15+15}s;animation-delay:${Math.random()*5}s`;
+    c.appendChild(p);
+  }
+})();
+
+// Language Dictionary
+const i18n = {
+  heroTitle: { en: "Let's Learn Coding! 🚀", id: "Ayo Belajar Coding! 🚀" },
+  heroSub: { en: "Computers are like robots! They need our instructions to do cool things!", id: "Komputer itu seperti robot! Mereka butuh instruksi kita untuk melakukan hal keren!" },
+  backLink: { en: "← Test", id: "← Test" }
+};
+
+function setLang(lang) {
+  document.getElementById('btnEN').classList.toggle('active', lang === 'en');
+  document.getElementById('btnID').classList.toggle('active', lang === 'id');
+  document.getElementById('heroTitle').textContent = i18n.heroTitle[lang];
+  document.getElementById('heroSub').textContent = i18n.heroSub[lang];
+  document.getElementById('backLink').textContent = i18n.backLink[lang];
+  
+  document.querySelectorAll('[data-'+lang+']').forEach(el => {
+    const v = el.getAttribute('data-'+lang);
+    if(el.tagName === 'TH' || el.tagName === 'TD' || el.tagName === 'SPAN' || el.tagName === 'DIV' || el.tagName === 'P') {
+      el.innerHTML = v;
+    }
+  });
+  
+  localStorage.setItem('lang', lang);
+  document.documentElement.lang = lang;
+}
+
+// Init Language
+const saved = localStorage.getItem('lang') || 'en';
+setLang(saved);
+
+// Scroll Animations
+const obs = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if(e.isIntersecting) { e.target.style.animationPlayState = 'running'; }
+  });
+}, { threshold: 0.1 });
+document.querySelectorAll('.section').forEach(s => obs.observe(s));
+</script>
+</body>
+</html>

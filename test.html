@@ -1,0 +1,1832 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Kuis Informatika Kids</title>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=VT323&display=swap");
+
+      /* Modern Reset & Base Styles */
+      :root {
+        --primary-bg: #f0f9ff;
+        /* Tech Light Blue */
+        --glass-bg: rgba(255, 255, 255, 0.9);
+        --glass-border: rgba(14, 165, 233, 0.3);
+        --text-color: #1e293b;
+        --accent-color: #0ea5e9;
+        /* Sky Blue */
+        --secondary-color: #f59e0b;
+        /* Amber */
+        --correct-color: #22c55e;
+        /* Green */
+        --wrong-color: #f43f5e;
+        /* Rose */
+        --button-hover: #e0f2fe;
+
+        /* Fluid Typography Variables (MAXIMIZED FOR TV) */
+        --fs-title: clamp(2rem, 5vh, 4rem);
+        --fs-question: clamp(3rem, 7vh, 8rem);
+        --fs-option: clamp(2rem, 5vh, 5rem);
+        --fs-nav: clamp(1.2rem, 2vh, 2rem);
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: "Fredoka", "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      }
+
+      body {
+        background: var(--primary-bg);
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        color: var(--text-color);
+        overflow-x: hidden;
+        padding: 20px;
+      }
+
+      /* Animated Background Shapes (Tech Kids Theme) */
+      .background-shapes div {
+        position: absolute;
+        border-radius: 20px;
+        /* Squarish for tech */
+        background: linear-gradient(135deg, #0ea5e9, #8b5cf6, #f59e0b);
+        animation: float 20s infinite linear;
+        z-index: -1;
+        opacity: 0.4;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-family: "VT323", monospace;
+        /* Techy font */
+        font-size: 5rem;
+        color: rgba(255, 255, 255, 0.8);
+        box-shadow: 0 8px 32px rgba(14, 165, 233, 0.3);
+        border: 2px solid rgba(255, 255, 255, 0.5);
+      }
+
+      .shape1 {
+        width: 250px;
+        height: 250px;
+        top: -50px;
+        left: -50px;
+        animation-duration: 25s;
+      }
+
+      .shape1::after {
+        content: "</>";
+      }
+
+      .shape2 {
+        width: 180px;
+        height: 180px;
+        bottom: -50px;
+        right: -20px;
+        animation-delay: -5s !important;
+        animation-duration: 18s;
+        background: linear-gradient(135deg, #10b981, #0ea5e9);
+      }
+
+      .shape2::after {
+        content: "{ }";
+      }
+
+      .shape3 {
+        width: 150px;
+        height: 150px;
+        top: 40%;
+        left: 80%;
+        animation-delay: -10s !important;
+        background: linear-gradient(135deg, #f43f5e, #f59e0b);
+      }
+
+      .shape3::after {
+        content: "01";
+      }
+
+      @keyframes float {
+        0% {
+          transform: translate(0, 0) rotate(0deg);
+        }
+
+        50% {
+          transform: translate(50px, 50px) rotate(180deg);
+        }
+
+        100% {
+          transform: translate(0, 0) rotate(360deg);
+        }
+      }
+
+      /* Glassmorphism Container */
+      .quiz-container {
+        background: var(--glass-bg);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border: 1px solid var(--glass-border);
+        border-radius: 24px;
+        padding: 40px;
+        width: 100%;
+        max-width: 700px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        transition: all 0.3s ease;
+      }
+
+      /* Header */
+      /* Header */
+      header {
+        text-align: center;
+        margin-bottom: 20px;
+        position: relative;
+      }
+
+      /* Blue Progress Line */
+      .progress-container {
+        width: 100%;
+        height: 8px;
+        background: #e0e0e0;
+        border-radius: 4px;
+        overflow: hidden;
+        margin-top: 10px;
+      }
+
+      .progress-bar {
+        height: 100%;
+        width: 0%;
+        background: var(--accent-color);
+        transition: width 0.3s ease;
+        border-radius: 4px;
+      }
+
+      h1 {
+        font-size: var(--fs-title);
+        margin-bottom: 30px;
+        text-shadow: 3px 3px 0 rgba(14, 165, 233, 0.2);
+        line-height: 1.2;
+        color: #0ea5e9;
+      }
+
+      .quiz-info {
+        display: none;
+        /* Hide old counter */
+      }
+
+      /* Question Section */
+      .question-text {
+        font-size: var(--fs-question);
+        margin-bottom: 30px;
+        line-height: 1.3;
+        font-weight: 600;
+      }
+
+      /* Options Grid */
+      .options-grid {
+        display: grid;
+        gap: 15px;
+      }
+
+      .option-btn {
+        background: #ffffff;
+        border: 3px solid #cbd5e1;
+        padding: 20px;
+        border-radius: 20px;
+        /* Bouncier look */
+        color: var(--text-color);
+        text-align: left;
+        font-size: var(--fs-option);
+        cursor: pointer;
+        transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        position: relative;
+        overflow: hidden;
+        outline: none;
+        display: flex;
+        align-items: center;
+        font-weight: 500;
+      }
+
+      .option-btn:hover {
+        background: var(--button-hover);
+        border-color: var(--accent-color);
+        transform: translateY(-5px);
+        box-shadow: 0 8px 20px rgba(14, 165, 233, 0.2);
+      }
+
+      .option-btn.selected {
+        background: var(--accent-color);
+        color: white;
+        border-color: var(--accent-color);
+        transform: scale(1.02);
+        font-weight: bold;
+        box-shadow: 0 4px 10px rgba(9, 132, 227, 0.4);
+      }
+
+      /* Navigation Buttons */
+      .controls {
+        margin-top: 30px;
+        display: flex;
+        justify-content: flex-end;
+      }
+
+      .btn {
+        background: linear-gradient(to right, #0ea5e9, #3b82f6);
+        color: white;
+        border: none;
+        padding: 15px 35px;
+        border-radius: 50px;
+        font-size: 1.2rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        cursor: pointer;
+        transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        box-shadow: 0 4px 15px rgba(14, 165, 233, 0.3);
+      }
+
+      .btn:hover {
+        transform: translateY(-3px) scale(1.05);
+        box-shadow: 0 8px 25px rgba(14, 165, 233, 0.5);
+        background: linear-gradient(to right, #3b82f6, #0ea5e9);
+      }
+
+      .btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+        transform: none;
+      }
+
+      /* Results Section */
+      .results-section {
+        display: none;
+        text-align: center;
+        animation: zoomIn 0.5s ease;
+      }
+
+      .results-section h2 {
+        margin-bottom: 20px;
+      }
+
+      /* Result Modal / Overlay */
+      .result-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        background: rgba(255, 255, 255, 0.98);
+        z-index: 9999;
+        /* High z-index */
+        overflow-y: auto;
+        /* Scrollable */
+        padding: 40px;
+        box-sizing: border-box;
+        /* Ensure padding doesn't overflow */
+        animation: fadeIn 0.3s ease;
+      }
+
+      .result-content {
+        max-width: 800px;
+        margin: 0 auto;
+        text-align: center;
+      }
+
+      .score-circle {
+        width: 200px;
+        height: 200px;
+        border-radius: 50%;
+        background: #ffffff;
+        border: 6px solid var(--accent-color);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 4rem;
+        font-weight: bold;
+        margin: 20px auto;
+        box-shadow: 0 10px 30px rgba(9, 132, 227, 0.3);
+        color: var(--accent-color);
+      }
+
+      .score-text {
+        font-size: 2rem;
+        margin-bottom: 30px;
+      }
+
+      /* Review List */
+      .review-list {
+        text-align: left;
+        max-height: 400px;
+        overflow-y: auto;
+        margin-top: 20px;
+        padding-right: 10px;
+      }
+
+      /* Custom Scrollbar for review list */
+      .review-list::-webkit-scrollbar {
+        width: 8px;
+      }
+
+      .review-list::-webkit-scrollbar-track {
+        background: #f1f1f1;
+        border-radius: 4px;
+      }
+
+      .review-list::-webkit-scrollbar-thumb {
+        background: #b2bec3;
+        border-radius: 4px;
+      }
+
+      .review-list::-webkit-scrollbar-thumb:hover {
+        background: #636e72;
+      }
+
+      .review-item {
+        background: #f8f9fa;
+        border: 1px solid #e1e1e1;
+        padding: 15px;
+        border-radius: 10px;
+        margin-bottom: 15px;
+        border-left: 4px solid transparent;
+      }
+
+      .review-item.correct {
+        border-left-color: var(--correct-color);
+      }
+
+      .review-item.wrong {
+        border-left-color: var(--wrong-color);
+      }
+
+      .review-q {
+        font-weight: bold;
+        margin-bottom: 5px;
+        color: var(--text-color);
+      }
+
+      .review-ans {
+        font-size: 0.9rem;
+        opacity: 0.8;
+      }
+
+      .review-ans span {
+        font-weight: bold;
+      }
+
+      .text-correct {
+        color: var(--correct-color);
+      }
+
+      .text-wrong {
+        color: var(--wrong-color);
+      }
+
+      /* Animations */
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      @keyframes zoomIn {
+        from {
+          opacity: 0;
+          transform: scale(0.9);
+        }
+
+        to {
+          opacity: 1;
+          transform: scale(1);
+        }
+      }
+
+      /* Review Modal Styles */
+      .review-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        background: rgba(255, 255, 255, 0.98);
+        z-index: 10000;
+        padding: 20px;
+        box-sizing: border-box;
+        overflow-y: auto;
+        animation: slideUp 0.3s ease;
+      }
+
+      @keyframes slideUp {
+        from {
+          transform: translateY(100%);
+        }
+
+        to {
+          transform: translateY(0);
+        }
+      }
+
+      .review-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid #eee;
+      }
+
+      .review-header h2 {
+        margin: 0;
+        font-size: 1.5rem;
+        color: var(--text-color);
+      }
+
+      .close-review-btn {
+        background: none;
+        border: none;
+        font-size: 2.5rem;
+        line-height: 1;
+        cursor: pointer;
+        color: #636e72;
+        padding: 0 10px;
+      }
+
+      .close-review-btn:hover {
+        color: var(--wrong-color);
+      }
+
+      /* Navigation Grid */
+      .nav-grid {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 10px;
+        margin-top: 20px;
+        margin-bottom: 20px;
+      }
+
+      .nav-box {
+        background: #ffffff;
+        border: 2px solid #cbd5e1;
+        border-radius: 12px;
+        padding: 10px;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        font-weight: 600;
+        color: var(--text-color);
+      }
+
+      .nav-box:hover {
+        background: var(--button-hover);
+        transform: translateY(-2px);
+      }
+
+      .nav-box.active {
+        border-color: var(--accent-color);
+        background: var(--accent-color);
+        color: white;
+        box-shadow: 0 4px 10px rgba(14, 165, 233, 0.3);
+        transform: scale(1.15);
+      }
+
+      .nav-box.answered {
+        background: var(--correct-color);
+        color: #fff;
+        border-color: var(--correct-color);
+      }
+
+      /* Mobile Responsive */
+      @media (max-width: 600px) {
+        .quiz-container {
+          padding: 20px;
+        }
+
+        h1 {
+          font-size: 1.8rem;
+        }
+
+        .question-text {
+          font-size: 1.2rem;
+        }
+
+        .option-btn {
+          padding: 12px 15px;
+          font-size: 1rem;
+        }
+      }
+
+      /* Social Media Footer */
+      .app-footer {
+        margin-top: 30px;
+        padding-top: 20px;
+        border-top: 1px solid rgba(0, 0, 0, 0.1);
+        display: flex;
+        justify-content: center;
+        gap: 20px;
+      }
+
+      .social-icon {
+        color: var(--text-color);
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.5);
+        text-decoration: none;
+      }
+
+      .social-icon svg {
+        width: 24px;
+        height: 24px;
+        fill: currentColor;
+      }
+
+      .social-icon:hover {
+        transform: translateY(-3px);
+        background: white;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+      }
+
+      .social-instagram:hover {
+        color: #e1306c;
+      }
+
+      .social-github:hover {
+        color: #333;
+      }
+
+      .social-whatsapp:hover {
+        color: #25d366;
+      }
+
+      /* --- DESKTOP LAYOUT (TV / CLASSROOM MODE > 1024px) --- */
+      @media (min-width: 1024px) {
+        body {
+          padding: 0;
+          overflow: hidden;
+          /* Prevent scroll on TV */
+        }
+
+        .quiz-container {
+          width: 100vw;
+          height: 100vh;
+          max-width: none;
+          border: none;
+          border-radius: 0;
+          padding: 40px 60px;
+          display: grid;
+          grid-template-rows: auto 1fr auto;
+          /* Header, Content, Bottom Bar */
+          grid-template-columns: 1fr;
+          gap: 20px;
+          align-items: center;
+          backdrop-filter: none;
+          background: rgba(255, 255, 255, 0.95);
+        }
+
+        header {
+          grid-row: 1 / 2;
+          margin-bottom: 0;
+          display: block;
+          /* Stack title and progress */
+          border-bottom: none;
+          padding-bottom: 0;
+        }
+
+        h1 {
+          font-size: clamp(2rem, 4vh, 3rem);
+          margin-bottom: 10px;
+          text-align: left;
+        }
+
+        .progress-container {
+          height: 12px;
+          /* Thicker on TV */
+          margin-top: 20px;
+          /* Separator from Title */
+        }
+
+        #quiz-area {
+          grid-row: 2 / 3;
+          width: 100%;
+          max-width: 1200px;
+          /* Limit width for readability */
+          margin: 0 auto;
+          display: flex;
+          flex-direction: column;
+          justify-content: center;
+          /* Vertically Center */
+          height: 100%;
+          padding-top: 5vh;
+          /* Push down from blue line */
+        }
+
+        .question-text {
+          font-size: clamp(3rem, 6vh, 6rem);
+          /* Massive TV Font */
+          text-align: center;
+          margin-bottom: 4vh;
+          font-weight: 700;
+          color: #2d3436;
+        }
+
+        .options-grid {
+          display: grid;
+          gap: 20px;
+          width: 80%;
+          margin: 0 auto;
+        }
+
+        .option-btn {
+          font-size: clamp(2rem, 4vh, 3.5rem);
+          /* Massive Options */
+          padding: 1.5vh 3vw;
+          border-width: 3px;
+          text-align: center;
+          justify-content: center;
+        }
+
+        /* Bottom Navigation Bar */
+        .sidebar-wrapper {
+          grid-row: 3 / 4;
+          display: grid;
+          grid-template-columns: 1fr auto;
+          gap: 30px;
+          align-items: center;
+          padding-top: 20px;
+          border-top: 2px solid #eee;
+          position: static;
+          /* Not sticky, just in grid */
+        }
+
+        #game-nav {
+          grid-template-columns: repeat(10, 1fr);
+          /* Single row of 10 */
+          gap: 10px;
+        }
+
+        .nav-box {
+          font-size: 1.2rem;
+          padding: 10px;
+          border-radius: 8px;
+        }
+
+        .controls {
+          min-width: 200px;
+        }
+
+        .btn {
+          font-size: 1.5rem;
+          padding: 15px 40px;
+          border-radius: 50px;
+          width: auto;
+        }
+
+        /* Hide everything else */
+        .background-shapes,
+        .app-footer {
+          display: none;
+        }
+
+        /* Hide Keyboard Hints on Desktop per request */
+        .kbd-hint {
+          display: none !important;
+        }
+      }
+
+      /* --- MOBILE/TABLET TWEAKS --- */
+      @media (max-width: 1023px) {
+        /* Reset to Normal Fonts for Mobile */
+        h1 {
+          font-size: 1.8rem;
+        }
+
+        .question-text {
+          font-size: 1.6rem;
+          margin-bottom: 20px;
+        }
+
+        .option-btn {
+          font-size: 1.2rem;
+          padding: 15px;
+        }
+
+        .nav-box {
+          font-size: 1rem;
+          padding: 10px;
+        }
+
+        .sidebar-wrapper {
+          /* flatten to normal flow */
+          display: contents;
+        }
+
+        #game-nav {
+          order: 2;
+          /* Push nav below questions */
+          margin-top: 30px;
+        }
+
+        .controls {
+          order: 3;
+          /* Push controls to bottom */
+          justify-content: center;
+          /* Center button */
+        }
+
+        .btn {
+          width: 100%;
+          max-width: 400px;
+          border-radius: 50px;
+          font-size: 1.2rem;
+        }
+
+        /* Fix Result Overlay on Mobile */
+        .result-overlay {
+          padding: 20px;
+          /* Reduce padding */
+          align-items: flex-start;
+          /* Allow scrolling from top */
+        }
+
+        .result-content {
+          padding-top: 20px;
+          padding-bottom: 50px;
+          /* Space for scroll */
+        }
+
+        .score-circle {
+          width: 120px;
+          /* Smaller circle */
+          height: 120px;
+          font-size: 2.5rem;
+          margin: 10px auto;
+          border-width: 4px;
+        }
+
+        .result-content h2 {
+          font-size: 2rem !important;
+          /* Override inline style */
+          margin-bottom: 15px !important;
+        }
+
+        .score-text {
+          font-size: 1.2rem;
+          margin-bottom: 20px;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- Background Animation -->
+    <div class="background-shapes">
+      <div class="shape1"></div>
+      <div class="shape2"></div>
+      <div class="shape3"></div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="quiz-container">
+      <!-- Welcome / Game Screen -->
+      <!-- Welcome / Game Screen -->
+      <header id="game-header">
+        <h1>🤖 Tech Kids Quiz 💻</h1>
+        <div class="progress-container">
+          <div class="progress-bar" id="progress-bar"></div>
+        </div>
+      </header>
+
+      <!-- Question Section -->
+      <!-- Question Section -->
+      <div id="quiz-area">
+        <!-- Questions will be injected here by JS -->
+      </div>
+
+      <!-- Sidebar Wrapper (Groups Nav + Controls for desktop sticky) -->
+      <div class="sidebar-wrapper">
+        <!-- Navigation Grid -->
+        <div id="game-nav" class="nav-grid"></div>
+
+        <!-- Controls -->
+        <div class="controls" id="game-controls">
+          <!-- Dynamic button (Next/Submit) -->
+        </div>
+      </div>
+
+      <!-- Result Section -->
+      <!-- Result Trigger Section (Initially Hidden) -->
+      <div id="result-trigger" class="results-section" style="display: none">
+        <h2>Kuis Selesai!</h2>
+        <button
+          class="btn"
+          style="font-size: 2rem; padding: 20px 60px"
+          onclick="app.revealResults()"
+        >
+          Lihat Hasil Akhir
+        </button>
+      </div>
+
+      <!-- APP Footer -->
+      <footer class="app-footer">
+        <a
+          href="https://www.instagram.com/suuf24/"
+          target="_blank"
+          class="social-icon social-instagram"
+          title="Instagram"
+        >
+          <svg viewBox="0 0 24 24">
+            <path
+              d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"
+            />
+          </svg>
+        </a>
+        <a
+          href="https://github.com/suuf24"
+          target="_blank"
+          class="social-icon social-github"
+          title="GitHub"
+        >
+          <svg viewBox="0 0 24 24">
+            <path
+              d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"
+            />
+          </svg>
+        </a>
+        <a
+          href="https://wa.me/6285103974297"
+          target="_blank"
+          class="social-icon social-whatsapp"
+          title="WhatsApp"
+        >
+          <svg viewBox="0 0 24 24">
+            <path
+              d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.017-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"
+            />
+          </svg>
+        </a>
+      </footer>
+    </div>
+
+    <!-- Real Result Modal (Moved Outside for Fixed Positioning) -->
+    <div id="result-overlay" class="result-overlay">
+      <div class="result-content">
+        <h2 style="font-size: 3rem; margin-bottom: 20px">Hasil Kamu</h2>
+        <div class="score-circle" id="final-score">0</div>
+        <p class="score-text" id="status-message">Luar Biasa!</p>
+
+        <p style="margin-bottom: 30px; color: #636e72; font-size: 1.2rem">
+          *Jawaban kamu telah diperiksa.
+        </p>
+
+        <div
+          style="
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            margin-bottom: 40px;
+          "
+        >
+          <button class="btn" onclick="app.init()">Main Lagi</button>
+        </div>
+
+        <!-- Detail Button Container (Injected via JS) -->
+        <div id="detail-btn-container"></div>
+      </div>
+    </div>
+
+    <!-- Review Detail Modal -->
+    <div id="review-modal" class="review-overlay">
+      <div
+        class="result-content"
+        style="text-align: left; max-width: 800px; margin: 0 auto"
+      >
+        <div class="review-header">
+          <h2>Detail Jawaban</h2>
+          <button class="close-review-btn" onclick="app.closeReview()">
+            &times;
+          </button>
+        </div>
+        <div
+          id="review-list-content"
+          class="review-list"
+          style="max-height: none"
+        >
+          <!-- Content injected here -->
+        </div>
+        <div style="text-align: center; margin-top: 30px; margin-bottom: 50px">
+          <button class="btn" onclick="app.closeReview()">Tutup</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      /**
+       * Quiz Master Logic
+       * - Pure Vanilla JS
+       * - Random Questions & Options
+       * - No External Dependencies
+       */
+
+      const masterData = 
+        // === Pengumpulan Data ===
+        [
+  {
+    q: "What is an algorithm?",
+    a: ["a recipe of steps", "a random guess", "a cooking tool", "a school subject"],
+    correct: "a recipe of steps",
+  },
+  {
+    q: "Who writes programs?",
+    a: ["a programmer", "a teacher", "a designer", "a driver"],
+    correct: "a programmer",
+  },
+  {
+    q: "What is a program?",
+    a: ["a group of instructions", "a group of pictures", "a group of songs", "a group of games"],
+    correct: "a group of instructions",
+  },
+  {
+    q: "What do computers use to understand?",
+    a: ["symbols and codes", "numbers and letters", "books and pens", "colors and shapes"],
+    correct: "symbols and codes",
+  },
+  {
+    q: "Coding is like...",
+    a: ["secret messages", "secret doors", "secret toys", "secret songs"],
+    correct: "secret messages",
+  },
+  {
+    q: "Algorithm → Program → Code → Computer Works shows...",
+    a: ["steps to make computer work", "steps to make food", "steps to make music", "steps to make art"],
+    correct: "steps to make computer work",
+  },
+  {
+    q: "A program is like...",
+    a: ["baking a cake", "drawing a picture", "playing soccer", "reading a book"],
+    correct: "baking a cake",
+  },
+  {
+    q: "In coding, IF means...",
+    a: ["the cause", "the result", "the answer", "the ending"],
+    correct: "the cause",
+  },
+  {
+    q: "In coding, THEN means...",
+    a: ["the effect", "the start", "the reason", "the plan"],
+    correct: "the effect",
+  },
+  {
+    q: "IF you eat ice cream THEN...",
+    a: ["you feel happy", "you feel sleepy", "you feel hungry", "you feel angry"],
+    correct: "you feel happy",
+  },
+  {
+    q: "IF you water the plant THEN...",
+    a: ["the plant grows healthy", "the plant grows weak", "the plant grows dry", "the plant grows sleepy"],
+    correct: "the plant grows healthy",
+  },
+  {
+    q: "IF you tell the computer to draw THEN...",
+    a: ["the computer draws", "the computer sleeps", "the computer stops", "the computer eats"],
+    correct: "the computer draws",
+  },
+  {
+    q: "What is a loop?",
+    a: ["doing something again and again", "doing something once", "doing something slowly", "doing something wrong"],
+    correct: "doing something again and again",
+  },
+  {
+    q: "Brushing your teeth every day is...",
+    a: ["a loop", "a program", "a code", "an algorithm"],
+    correct: "a loop",
+  },
+  {
+    q: "Why do we use loops?",
+    a: ["to save time", "to waste time", "to stop time", "to forget time"],
+    correct: "to save time",
+  },
+  {
+    q: "Instead of writing the same instruction 100 times, we use...",
+    a: ["a loop", "a list", "a song", "a picture"],
+    correct: "a loop",
+  },
+  {
+    q: "Loops tell the computer to...",
+    a: ["repeat the task", "stop the task", "change the task", "hide the task"],
+    correct: "repeat the task",
+  },
+  {
+    q: "Start → Do the task → Repeat is the order of...",
+    a: ["a loop", "an algorithm", "a program", "a code"],
+    correct: "a loop",
+  },
+  {
+    q: "Loops are awesome because...",
+    a: ["they save time", "they waste time", "they stop time", "they hide time"],
+    correct: "they save time",
+  },
+  {
+    q: "Coding helps computers...",
+    a: ["follow instructions", "follow music", "follow pictures", "follow games"],
+    correct: "follow instructions",
+  },
+  {
+    q: "Anna wants to bake cookies. She follows each step: mix flour, add sugar, bake in oven. What is this step-by-step plan called?",
+    a: ["an algorithm", "a program", "a code", "a loop"],
+    correct: "an algorithm",
+  },
+  {
+    q: "Tom writes instructions for his robot to clean the room. What do we call this set of instructions?",
+    a: ["a program", "a recipe", "a song", "a game"],
+    correct: "a program",
+  },
+  {
+    q: "Lisa sends secret symbols to her computer so it can draw a star. What are these symbols called?",
+    a: ["code", "music", "letters", "pictures"],
+    correct: "code",
+  },
+  {
+    q: "David follows steps to make a sandwich: bread, cheese, tomato. This is like what in coding?",
+    a: ["an algorithm", "a loop", "a program", "a code"],
+    correct: "an algorithm",
+  },
+  {
+    q: "Maya tells her computer: IF button is pressed THEN play music. What is this rule called?",
+    a: ["IF-THEN", "a loop", "a recipe", "a game"],
+    correct: "IF-THEN",
+  },
+  {
+    q: "Sam waters his plant every morning. IF he waters it THEN it grows. What part is the effect?",
+    a: ["it grows", "watering", "morning", "Sam"],
+    correct: "it grows",
+  },
+  {
+    q: "Ella eats ice cream. IF she eats THEN she feels happy. What part is the cause?",
+    a: ["she eats", "she feels happy", "ice cream is cold", "she smiles"],
+    correct: "she eats",
+  },
+  {
+    q: "Ben tells his computer: IF key is pressed THEN show a picture. What will happen?",
+    a: ["show a picture", "play football", "eat food", "sleep"],
+    correct: "show a picture",
+  },
+  {
+    q: "Sofia brushes her teeth every morning and night. This repeated action is like what in coding?",
+    a: ["a loop", "a program", "a code", "an algorithm"],
+    correct: "a loop",
+  },
+  {
+    q: "Leo claps his hands 5 times in a row. In coding, this is like using...",
+    a: ["a loop", "a recipe", "a program", "a code"],
+    correct: "a loop",
+  },
+  {
+    q: "Nina writes 'jump' 10 times in her notebook. In coding, she could save time by using...",
+    a: ["a loop", "a song", "a picture", "a bag"],
+    correct: "a loop",
+  },
+  {
+    q: "Alex plays a game where the ball bounces again and again. This repeating action is called...",
+    a: ["a loop", "a program", "a code", "an algorithm"],
+    correct: "a loop",
+  },
+  {
+    q: "Emma follows steps to draw a house: draw square, add roof, add door. This is like...",
+    a: ["an algorithm", "a loop", "a code", "a game"],
+    correct: "an algorithm",
+  },
+  {
+    q: "Chris writes instructions for his toy car to move forward. What is this called?",
+    a: ["a program", "a recipe", "a song", "a picture"],
+    correct: "a program",
+  },
+  {
+    q: "Olivia tells her computer: IF mouse is clicked THEN open a window. What is this?",
+    a: ["IF-THEN", "a loop", "a recipe", "a game"],
+    correct: "IF-THEN",
+  },
+  {
+    q: "Daniel eats pizza. IF he eats THEN he feels full. What is the THEN part?",
+    a: ["he feels full", "he eats", "pizza is hot", "he smiles"],
+    correct: "he feels full",
+  },
+  {
+    q: "Sophia waters her flowers every day. This repeating action is like...",
+    a: ["a loop", "a program", "a code", "an algorithm"],
+    correct: "a loop",
+  },
+  {
+    q: "James follows steps to tie his shoes: cross laces, pull tight, make a bow. This is like...",
+    a: ["an algorithm", "a loop", "a program", "a code"],
+    correct: "an algorithm",
+  },
+  {
+    q: "Ella writes instructions for her robot: walk forward, turn left, stop. This is called...",
+    a: ["a program", "a recipe", "a song", "a picture"],
+    correct: "a program",
+  },
+  {
+    q: "Tom tells his computer: IF key A is pressed THEN show a star. What will happen?",
+    a: ["show a star", "play football", "eat food", "sleep"],
+    correct: "show a star",
+  },
+  {
+    q: "Mia eats chocolate. IF she eats THEN she feels happy. What is the IF part?",
+    a: ["she eats", "she feels happy", "chocolate is sweet", "she smiles"],
+    correct: "she eats",
+  },
+  {
+    q: "Lucas plays piano every day. This repeating action is like...",
+    a: ["a loop", "a program", "a code", "an algorithm"],
+    correct: "a loop",
+  },
+  {
+    q: "Emma follows steps to wash her hands: turn on water, add soap, rinse. This is like...",
+    a: ["an algorithm", "a loop", "a program", "a code"],
+    correct: "an algorithm",
+  },
+  {
+    q: "Oliver writes instructions for his robot dog: bark, sit, roll. This is called...",
+    a: ["a program", "a recipe", "a song", "a picture"],
+    correct: "a program",
+  },
+  {
+    q: "Sophia tells her computer: IF button is clicked THEN play sound. What is this?",
+    a: ["IF-THEN", "a loop", "a recipe", "a game"],
+    correct: "IF-THEN",
+  },
+  {
+    q: "David eats rice. IF he eats THEN he feels full. What is the THEN part?",
+    a: ["he feels full", "he eats", "rice is hot", "he smiles"],
+    correct: "he feels full",
+  },
+  {
+    q: "Anna waters her garden every morning. This repeating action is like...",
+    a: ["a loop", "a program", "a code", "an algorithm"],
+    correct: "a loop",
+  },
+  {
+    q: "Ben follows steps to make lemonade: squeeze lemon, add sugar, add water. This is like...",
+    a: ["an algorithm", "a loop", "a program", "a code"],
+    correct: "an algorithm",
+  },
+  {
+    q: "Lily writes instructions for her robot: jump, spin, stop. This is called...",
+    a: ["a program", "a recipe", "a song", "a picture"],
+    correct: "a program",
+  },
+  {
+    q: "Noah tells his computer: IF key B is pressed THEN show a circle. What will happen?",
+    a: ["show a circle", "play football", "eat food", "sleep"],
+    correct: "show a circle",
+  },
+  {
+    q: "Anna wants to cook rice. She thinks: first wash rice, then add water, then turn on the stove. Which coding idea is this?",
+    a: ["algorithm", "loop", "IF-THEN", "program"],
+    correct: "algorithm",
+  },
+  {
+    q: "Tom plays a game. IF he presses the jump button THEN the character goes up. What part is the cause?",
+    a: ["pressing the button", "the character goes up", "the game starts", "the computer turns on"],
+    correct: "pressing the button",
+  },
+  {
+    q: "Lisa waters her plants every morning. She repeats this action daily. Which coding idea matches this?",
+    a: ["loop", "algorithm", "program", "code"],
+    correct: "loop",
+  },
+  {
+    q: "David writes instructions for his robot: move forward, turn right, stop. What is this set of instructions called?",
+    a: ["program", "algorithm", "loop", "recipe"],
+    correct: "program",
+  },
+  {
+    q: "Maya eats ice cream. IF she eats THEN she feels happy. Which part is the effect?",
+    a: ["she feels happy", "she eats", "ice cream is cold", "she smiles"],
+    correct: "she feels happy",
+  },
+  {
+    q: "Leo claps his hands 20 times. Instead of writing 'clap' 20 times, in coding we use...",
+    a: ["loop", "algorithm", "program", "code"],
+    correct: "loop",
+  },
+  {
+    q: "Sophia follows steps to wash her hands: turn on water, add soap, rinse. Which coding idea is this?",
+    a: ["algorithm", "loop", "program", "code"],
+    correct: "algorithm",
+  },
+  {
+    q: "Ben writes instructions for his robot dog: bark, sit, roll. This is called...",
+    a: ["program", "algorithm", "loop", "recipe"],
+    correct: "program",
+  },
+  {
+    q: "Emma presses a button. IF she presses THEN the computer shows a picture. Which coding idea is this?",
+    a: ["IF-THEN", "loop", "program", "algorithm"],
+    correct: "IF-THEN",
+  },
+  {
+    q: "Chris plays piano every day. This repeating action is like...",
+    a: ["loop", "algorithm", "program", "code"],
+    correct: "loop",
+  },
+  {
+    q: "James follows steps to tie his shoes: cross laces, pull tight, make a bow. Which coding idea is this?",
+    a: ["algorithm", "loop", "program", "code"],
+    correct: "algorithm",
+  },
+  {
+    q: "Olivia writes instructions for her robot: jump, spin, stop. This is called...",
+    a: ["program", "algorithm", "loop", "recipe"],
+    correct: "program",
+  },
+  {
+    q: "Noah presses key B. IF he presses THEN the computer shows a circle. Which coding idea is this?",
+    a: ["IF-THEN", "loop", "program", "algorithm"],
+    correct: "IF-THEN",
+  },
+  {
+    q: "Anna brushes her teeth every morning and night. This repeating action is like...",
+    a: ["loop", "algorithm", "program", "code"],
+    correct: "loop",
+  },
+  {
+    q: "Sam follows steps to draw a house: draw square, add roof, add door. Which coding idea is this?",
+    a: ["algorithm", "loop", "program", "code"],
+    correct: "algorithm",
+  },
+  {
+    q: "Nina writes instructions for her robot: dance, jump, stop. This is called...",
+    a: ["program", "algorithm", "loop", "recipe"],
+    correct: "program",
+  },
+  {
+    q: "Ella eats chocolate. IF she eats THEN she feels happy. Which part is the IF?",
+    a: ["she eats", "she feels happy", "chocolate is sweet", "she smiles"],
+    correct: "she eats",
+  },
+  {
+    q: "Lucas plays football every afternoon. This repeating action is like...",
+    a: ["loop", "algorithm", "program", "code"],
+    correct: "loop",
+  },
+  {
+    q: "Emma follows steps to bake cookies: mix flour, add sugar, bake. Which coding idea is this?",
+    a: ["algorithm", "loop", "program", "code"],
+    correct: "algorithm",
+  },
+  {
+    q: "Oliver writes instructions for his robot cat: meow, walk, sleep. This is called...",
+    a: ["program", "algorithm", "loop", "recipe"],
+    correct: "program",
+  },
+  {
+    q: "Sophia clicks a button. IF she clicks THEN the computer plays sound. Which coding idea is this?",
+    a: ["IF-THEN", "loop", "program", "algorithm"],
+    correct: "IF-THEN",
+  },
+  {
+    q: "David eats rice. IF he eats THEN he feels full. Which part is the THEN?",
+    a: ["he feels full", "he eats", "rice is hot", "he smiles"],
+    correct: "he feels full",
+  },
+  {
+    q: "Anna waters her garden every morning. This repeating action is like...",
+    a: ["loop", "algorithm", "program", "code"],
+    correct: "loop",
+  },
+  {
+    q: "Ben follows steps to make lemonade: squeeze lemon, add sugar, add water. Which coding idea is this?",
+    a: ["algorithm", "loop", "program", "code"],
+    correct: "algorithm",
+  },
+  {
+    q: "Lily writes instructions for her robot: jump, spin, stop. This is called...",
+    a: ["program", "algorithm", "loop", "recipe"],
+    correct: "program",
+  },
+  {
+    q: "Tom presses key A. IF he presses THEN the computer shows a star. Which coding idea is this?",
+    a: ["IF-THEN", "loop", "program", "algorithm"],
+    correct: "IF-THEN",
+  },
+  {
+    q: "Ella brushes her hair every morning and night. This repeating action is like...",
+    a: ["loop", "algorithm", "program", "code"],
+    correct: "loop",
+  },
+  {
+    q: "Sam follows steps to cook noodles: boil water, add noodles, wait, drain. Which coding idea is this?",
+    a: ["algorithm", "loop", "program", "code"],
+    correct: "algorithm",
+  },
+  {
+    q: "Nina writes instructions for her robot: sing, dance, stop. This is called...",
+    a: ["program", "algorithm", "loop", "recipe"],
+    correct: "program",
+  },
+  {
+    q: "Kevin presses a button. IF he presses THEN the light turns on. Which coding idea is this?",
+    a: ["IF-THEN", "loop", "program", "algorithm"],
+    correct: "IF-THEN",
+  },
+  {
+    q: "What is the main job of an algorithm?",
+    a: ["to give steps", "to repeat actions", "to play music", "to draw pictures"],
+    correct: "to give steps",
+  },
+  {
+    q: "What is the main job of a program?",
+    a: ["to hold instructions", "to be a game", "to be a song", "to be a picture"],
+    correct: "to hold instructions",
+  },
+  {
+    q: "What is code made of?",
+    a: ["symbols and language", "books and pens", "colors and shapes", "songs and music"],
+    correct: "symbols and language",
+  },
+  {
+    q: "What does IF show in coding?",
+    a: ["the cause", "the effect", "the ending", "the answer"],
+    correct: "the cause",
+  },
+  {
+    q: "What does THEN show in coding?",
+    a: ["the effect", "the start", "the plan", "the reason"],
+    correct: "the effect",
+  },
+  {
+    q: "What is a loop used for?",
+    a: ["to repeat tasks", "to stop tasks", "to hide tasks", "to change tasks"],
+    correct: "to repeat tasks",
+  },
+  {
+    q: "Why do programmers use loops?",
+    a: ["to save time", "to waste time", "to stop time", "to forget time"],
+    correct: "to save time",
+  },
+  {
+    q: "Who is a programmer?",
+    a: ["a person who writes programs", "a person who cooks food", "a person who sings songs", "a person who paints pictures"],
+    correct: "a person who writes programs",
+  },
+  {
+    q: "What comes first in coding order?",
+    a: ["algorithm", "program", "code", "computer works"],
+    correct: "algorithm",
+  },
+  {
+    q: "What comes after algorithm?",
+    a: ["program", "loop", "code", "effect"],
+    correct: "program",
+  },
+  {
+    q: "What comes after program?",
+    a: ["code", "algorithm", "loop", "effect"],
+    correct: "code",
+  },
+  {
+    q: "What comes after code?",
+    a: ["computer works", "program", "loop", "algorithm"],
+    correct: "computer works",
+  },
+  {
+    q: "Coding is like sending...",
+    a: ["secret messages", "secret toys", "secret doors", "secret songs"],
+    correct: "secret messages",
+  },
+  {
+    q: "What is the difference between algorithm and program?",
+    a: ["algorithm is steps, program is full instructions", "algorithm is music, program is art", "algorithm is food, program is drink", "algorithm is game, program is toy"],
+    correct: "algorithm is steps, program is full instructions",
+  },
+  {
+    q: "What is the difference between program and code?",
+    a: ["program is instructions, code is symbols", "program is food, code is drink", "program is toy, code is song", "program is art, code is music"],
+    correct: "program is instructions, code is symbols",
+  },
+  {
+    q: "What is the difference between loop and algorithm?",
+    a: ["loop repeats, algorithm gives steps", "loop is food, algorithm is drink", "loop is toy, algorithm is song", "loop is art, algorithm is music"],
+    correct: "loop repeats, algorithm gives steps",
+  },
+  {
+    q: "What is the difference between IF and THEN?",
+    a: ["IF is cause, THEN is effect", "IF is food, THEN is drink", "IF is toy, THEN is song", "IF is art, THEN is music"],
+    correct: "IF is cause, THEN is effect",
+  },
+  {
+    q: "What is the benefit of using algorithms?",
+    a: ["clear steps", "random guessing", "messy work", "wrong answers"],
+    correct: "clear steps",
+  },
+  {
+    q: "What is the benefit of using programs?",
+    a: ["organized instructions", "random guessing", "messy work", "wrong answers"],
+    correct: "organized instructions",
+  },
+  {
+    q: "What is the benefit of using code?",
+    a: ["computer understands", "computer sleeps", "computer eats", "computer sings"],
+    correct: "computer understands",
+  },
+  {
+    q: "What is the benefit of using IF-THEN?",
+    a: ["cause and effect", "random guessing", "messy work", "wrong answers"],
+    correct: "cause and effect",
+  },
+  {
+    q: "What is the benefit of using loops?",
+    a: ["save time", "waste time", "stop time", "forget time"],
+    correct: "save time",
+  },
+  {
+    q: "What is the job of a computer?",
+    a: ["to follow instructions", "to play football", "to eat food", "to sleep"],
+    correct: "to follow instructions",
+  },
+  {
+    q: "What is the job of a programmer?",
+    a: ["to write instructions", "to cook food", "to sing songs", "to paint pictures"],
+    correct: "to write instructions",
+  },
+  {
+    q: "What is the job of an algorithm?",
+    a: ["to give steps", "to play games", "to sing songs", "to paint pictures"],
+    correct: "to give steps",
+  },
+  {
+    q: "What is the job of a program?",
+    a: ["to hold instructions", "to play games", "to sing songs", "to paint pictures"],
+    correct: "to hold instructions",
+  },
+  {
+    q: "What is the job of code?",
+    a: ["to talk to computers", "to talk to people", "to talk to animals", "to talk to plants"],
+    correct: "to talk to computers",
+  },
+  {
+    q: "What is the job of IF-THEN?",
+    a: ["to show cause and effect", "to show random guessing", "to show messy work", "to show wrong answers"],
+    correct: "to show cause and effect",
+  },
+  {
+    q: "What is the job of a loop?",
+    a: ["to repeat tasks", "to stop tasks", "to hide tasks", "to change tasks"],
+    correct: "to repeat tasks",
+  },
+  {
+    q: "What is the main idea of coding?",
+    a: ["telling computers what to do", "telling people what to eat", "telling animals what to sing", "telling plants what to grow"],
+    correct: "telling computers what to do",
+  },
+];
+
+
+      class QuizApp {
+        constructor() {
+          this.dataset = [];
+          this.currentQuestionIndex = 0;
+          this.userAnswers = {}; // Map: { questionIndex: selectedOptionString }
+
+          // DOM Elements
+          this.quizArea = document.getElementById("quiz-area");
+          this.controls = document.getElementById("game-controls");
+          this.progressBar = document.getElementById("progress-bar");
+          this.resultTrigger = document.getElementById("result-trigger");
+          this.resultOverlay = document.getElementById("result-overlay");
+          this.reviewModal = document.getElementById("review-modal");
+          this.header = document.getElementById("game-header");
+
+          // Keyboard Listener
+          document.addEventListener("keydown", (e) => this.handleInput(e));
+
+          this.init();
+        }
+
+        handleInput(e) {
+          // Ignore if quiz is hidden or not started
+          if (this.quizArea.style.display === "none") return;
+
+          const key = e.key;
+
+          // Numbers 1-4 for options
+          if (key >= "1" && key <= "4") {
+            const idx = parseInt(key) - 1;
+            const optionsCount =
+              this.dataset[this.currentQuestionIndex].options.length;
+            if (idx < optionsCount) {
+              this.selectOption(idx);
+            }
+          }
+          // Enter for Next
+          else if (key === "Enter") {
+            // Prevent default form submission if any
+            e.preventDefault();
+            this.nextQuestion();
+          }
+        }
+
+        // --- Initialization Logic ---
+        init() {
+          // Reset State
+          this.currentQuestionIndex = 0;
+          this.userAnswers = {};
+          this.dataset = this.randomizeQuestions(masterData, 10);
+
+          // UI Reset
+          // UI Reset
+          this.resultTrigger.style.display = "none";
+          this.resultOverlay.style.display = "none";
+          this.reviewModal.style.display = "none";
+          this.header.style.display = "block";
+          this.quizArea.style.display = "block";
+          this.controls.style.display = "flex";
+          document.getElementById("game-nav").style.display = "grid";
+
+          this.renderNavGrid();
+          this.renderQuestion();
+        }
+
+        // Select N random questions and shuffle their options
+        randomizeQuestions(sourceData, count) {
+          // Shuffle copy of master data
+          let shuffled = [...sourceData].sort(() => 0.5 - Math.random());
+          // Slice first N
+          let selected = shuffled.slice(0, count);
+
+          // Map to prepared objects with shuffled options
+          return selected.map((item) => {
+            const options = [...item.a]; // Copy options
+            // Fisher-Yates shuffle for options
+            for (let i = options.length - 1; i > 0; i--) {
+              const j = Math.floor(Math.random() * (i + 1));
+              [options[i], options[j]] = [options[j], options[i]];
+            }
+
+            return {
+              question: item.q,
+              options: options,
+              correct: item.correct,
+            };
+          });
+        }
+
+        // --- Rendering Logic ---
+        renderQuestion() {
+          const qData = this.dataset[this.currentQuestionIndex];
+
+          // Update Progress Line
+          const progress =
+            ((this.currentQuestionIndex + 1) / this.dataset.length) * 100;
+          this.progressBar.style.width = `${progress}%`;
+
+          // Build HTML for Question Card (Clean: No Labels)
+          this.quizArea.innerHTML = `
+                    <div class="question-card active">
+                        <div class="question-text">${qData.question}</div>
+
+                        <div class="options-grid">
+                            ${qData.options
+                              .map(
+                                (opt, idx) => `
+                                <button class="option-btn" onclick="app.selectOption(${idx})" id="opt-${idx}">
+                                    ${opt}
+                                </button>
+                            `,
+                              )
+                              .join("")}
+                        </div>
+                    </div>
+                `;
+
+          this.updateNavGrid();
+          this.renderControls();
+
+          // Restore selection if already answered
+          const savedAns = this.userAnswers[this.currentQuestionIndex];
+          if (savedAns) {
+            const savedIdx = qData.options.indexOf(savedAns);
+            if (savedIdx !== -1) {
+              this.highlightOption(savedIdx);
+            }
+          }
+        }
+
+        renderControls() {
+          const isLast = this.currentQuestionIndex === this.dataset.length - 1;
+          const answered =
+            this.userAnswers[this.currentQuestionIndex] !== undefined;
+
+          this.controls.innerHTML = `
+                    <button class="btn" id="next-btn" onclick="app.nextQuestion()">
+                        ${
+                          isLast
+                            ? "Selesai & Lihat Skor"
+                            : answered
+                              ? "Lanjut"
+                              : "Lewati"
+                        } 
+                    </button>
+                `;
+        }
+
+        // --- Interaction Logic ---
+        // --- Interaction Logic ---
+        selectOption(idx) {
+          // Get value from index
+          const val = this.dataset[this.currentQuestionIndex].options[idx];
+
+          // Uncheck Logic: If clicking the same answer, deselect it
+          if (this.userAnswers[this.currentQuestionIndex] === val) {
+            delete this.userAnswers[this.currentQuestionIndex];
+            // Remove highlight from this button
+            const btn = document.getElementById(`opt-${idx}`);
+            if (btn) btn.classList.remove("selected");
+          } else {
+            // New Selection
+            this.userAnswers[this.currentQuestionIndex] = val;
+            this.highlightOption(idx);
+          }
+
+          // Update Nav Grid
+          this.updateNavGrid();
+
+          // Re-render controls
+          this.renderControls();
+        }
+
+        highlightOption(idx) {
+          // Remove selected class from all
+          const buttons = document.querySelectorAll(".option-btn");
+          buttons.forEach((btn) => btn.classList.remove("selected"));
+
+          // Add to clicked one using ID
+          const selectedBtn = document.getElementById(`opt-${idx}`);
+          if (selectedBtn) {
+            selectedBtn.classList.add("selected");
+          }
+        }
+
+        nextQuestion() {
+          if (this.currentQuestionIndex < this.dataset.length - 1) {
+            this.currentQuestionIndex++;
+            this.renderQuestion();
+          } else {
+            this.showResults();
+          }
+        }
+
+        // --- Navigation Grid Logic ---
+        renderNavGrid() {
+          const navContainer = document.getElementById("game-nav");
+          navContainer.innerHTML = "";
+
+          this.dataset.forEach((_, index) => {
+            const box = document.createElement("div");
+            box.className = "nav-box";
+            box.textContent = index + 1;
+            box.onclick = () => app.jumpToQuestion(index);
+            box.id = `nav-box-${index}`;
+            navContainer.appendChild(box);
+          });
+        }
+
+        updateNavGrid() {
+          this.dataset.forEach((_, index) => {
+            const box = document.getElementById(`nav-box-${index}`);
+            if (!box) return;
+
+            // Reset classes
+            box.className = "nav-box";
+
+            // Check if answered
+            if (this.userAnswers[index] !== undefined) {
+              box.classList.add("answered");
+            }
+
+            // Check if current
+            if (index === this.currentQuestionIndex) {
+              box.classList.add("active");
+            }
+          });
+        }
+
+        jumpToQuestion(index) {
+          this.currentQuestionIndex = index;
+          this.renderQuestion();
+        }
+
+        // --- Scoring & Results ---
+        showResults() {
+          // Calculate Score Logic Immediate
+          let score = 0;
+
+          // Store review HTML generation for openReview
+          this.lastReviewHTML = "";
+          this.dataset.forEach((q, idx) => {
+            const userAns = this.userAnswers[idx];
+            const isCorrect = userAns === q.correct;
+            if (isCorrect) score++;
+
+            this.lastReviewHTML += `
+                        <div class="review-item ${
+                          isCorrect ? "correct" : "wrong"
+                        }">
+                            <div class="review-q">${idx + 1}. ${
+                              q.question
+                            }</div>
+                            <div class="review-ans">
+                                Jawaban kamu: <span class="${
+                                  isCorrect ? "text-correct" : "text-wrong"
+                                }">${userAns || "-"}</span>
+                                ${
+                                  !isCorrect
+                                    ? `<br>Jawaban benar: <span class="text-correct">${q.correct}</span>`
+                                    : ""
+                                }
+                            </div>
+                        </div>
+                    `;
+          });
+
+          // Update UI elements
+          document.getElementById("final-score").textContent = score;
+
+          // Toggle Button for Details -> Popup
+          const detailBtn = document.createElement("button");
+          detailBtn.className = "btn";
+          detailBtn.style.marginTop = "20px";
+          detailBtn.style.background = "#6c5ce7";
+          detailBtn.textContent = "Lihat Detail Jawaban";
+          detailBtn.onclick = () => {
+            app.openReview();
+          };
+
+          // Clear trigger area just in case
+          this.resultTrigger.innerHTML = "";
+
+          // Status Message
+          const percentage = (score / this.dataset.length) * 100;
+          let msg = "";
+          if (percentage === 100) msg = "Sempurna! Kamu Jenius!";
+          else if (percentage >= 80) msg = "Hebat! Hampir Sempurna.";
+          else if (percentage >= 50) msg = "Lumayan, coba lagi ya!";
+          else msg = "Jangan menyerah, belajar lagi!";
+          document.getElementById("status-message").textContent = msg;
+
+          // Insert the toggle button after status message, before "Main Lagi"
+          let detailBtnContainer = document.getElementById(
+            "detail-btn-container",
+          );
+          if (!detailBtnContainer) {
+            detailBtnContainer = document.createElement("div");
+            detailBtnContainer.id = "detail-btn-container";
+            document.getElementById("status-message").after(detailBtnContainer);
+          }
+          detailBtnContainer.innerHTML = "";
+          detailBtnContainer.appendChild(detailBtn);
+
+          // Hide Quiz, Show Overlay Immediately
+          this.header.style.display = "none";
+          this.quizArea.style.display = "none";
+          this.controls.style.display = "none";
+          document.getElementById("game-nav").style.display = "none";
+          this.resultTrigger.style.display = "none"; // Don't use trigger
+
+          this.resultOverlay.style.display = "block";
+        }
+
+        openReview() {
+          const reviewContent = document.getElementById("review-list-content");
+          reviewContent.innerHTML =
+            this.lastReviewHTML || "<p>Tidak ada data review.</p>";
+          this.reviewModal.style.display = "block";
+        }
+
+        closeReview() {
+          this.reviewModal.style.display = "none";
+        }
+
+        closeResults() {
+          this.resultOverlay.style.display = "none";
+        }
+      }
+
+      // Initialize App
+      const app = new QuizApp();
+    </script>
+  </body>
+</html>
